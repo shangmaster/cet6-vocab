@@ -1,6 +1,7 @@
 /* 离线缓存：站点自身资源走 cache-first，发音音频走 network-only（不缓存，省空间）
+   注意：本文件必须放在站点根目录，否则作用域被限制在子目录里，控不住整站。
    版本号变了就丢旧缓存 —— 改完站记得改 CACHE 常量 */
-const CACHE = 'cet6-vocab-v3';
+const CACHE = 'cet6-vocab-v4';
 const ASSETS = [
   './',
   './index.html',

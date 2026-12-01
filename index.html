@@ -11,7 +11,7 @@
 <meta name="apple-mobile-web-app-title" content="CET-6 词汇">
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="format-detection" content="telephone=no">
-<link rel="manifest" href="assets/manifest.webmanifest">
+<link rel="manifest" href="manifest.webmanifest">
 <link rel="apple-touch-icon" href="assets/apple-touch-icon.png">
 <link rel="icon" type="image/png" sizes="192x192" href="assets/icon-192.png">
 <link rel="stylesheet" href="assets/style.css">
@@ -249,10 +249,11 @@
 <script src="assets/derivs.js"></script>
 <script src="assets/app.js"></script>
 <script>
-/* 注册 Service Worker：装到主屏后断网也能开 */
+/* 注册 Service Worker：装到主屏后断网也能开
+   sw.js 必须放在站点根目录，作用域才能覆盖整站 */
 if ('serviceWorker' in navigator && location.protocol !== 'file:') {
   window.addEventListener('load', function () {
-    navigator.serviceWorker.register('assets/sw.js').catch(function () { /* 不支持就静默跳过 */ });
+    navigator.serviceWorker.register('sw.js', { scope: './' }).catch(function () { /* 不支持就静默跳过 */ });
   });
 }
 </script>

@@ -674,14 +674,21 @@
   }
 
   /* ---------- 事件绑定 ---------- */
+  // 安全绑定：元素缺失时跳过，不让单个缺件把整个初始化打断
+  function on(sel, evt, fn, opts) {
+    const el = typeof sel === 'string' ? $(sel) : sel;
+    if (el) el.addEventListener(evt, fn, opts);
+    return el;
+  }
+
   function bind() {
     // 主题
-    $('#themeBtn').addEventListener('click', () => {
+    on('#themeBtn', 'click', () => {
       applyTheme(store.theme === 'dark' ? 'light' : 'dark');
     });
 
     // 顶部标签
-    $('#tabs').addEventListener('click', (e) => {
+    on('#tabs', 'click', (e) => {
       const t = e.target.closest('.tab');
       if (t) switchView(t.dataset.view);
     });
@@ -708,8 +715,8 @@
     } catch (e) { /* 忽略 */ }
 
     // Hero 按钮
-    $('#heroStart').addEventListener('click', () => switchView('flash'));
-    $('#heroQuiz').addEventListener('click', () => { state.quiz = null; switchView('quiz'); });
+    on('#heroStart', 'click', () => switchView('flash'));
+    on('#heroQuiz', 'click', () => { state.quiz = null; switchView('quiz'); });
 
     // 搜索
     const search = $('#search');
@@ -718,14 +725,14 @@
       $('#searchClear').hidden = !search.value;
       renderVocab(true);
     });
-    $('#searchClear').addEventListener('click', () => {
+    on('#searchClear', 'click', () => {
       search.value = ''; state.query = '';
       $('#searchClear').hidden = true;
       renderVocab(true); search.focus();
     });
 
     // 筛选
-    $('#filters').addEventListener('click', (e) => {
+    on('#filters', 'click', (e) => {
       const c = e.target.closest('.chip');
       if (!c) return;
       $$('#filters .chip').forEach((x) => x.classList.toggle('is-active', x === c));
@@ -734,13 +741,13 @@
     });
 
     // 排序
-    $('#sortSel').addEventListener('change', (e) => {
+    on('#sortSel', 'change', (e) => {
       state.sort = e.target.value;
       renderVocab(true);
     });
 
     // 字母
-    $('#alpha').addEventListener('click', (e) => {
+    on('#alpha', 'click', (e) => {
       const b = e.target.closest('button');
       if (!b || b.disabled) return;
       $$('#alpha button').forEach((x) => x.classList.toggle('is-active', x === b));
@@ -749,41 +756,43 @@
     });
 
     // 加载更多
-    $('#loadMore').addEventListener('click', () => {
+    on('#loadMore', 'click', () => {
       state.page++;
       renderVocab(false);
     });
 
     // 卡片内操作（词表 + 错词本共用）
-    $('#wordGrid').addEventListener('click', onCardClick);
-    $('#wrongGrid').addEventListener('click', onCardClick);
-    $('#flashDerivs').addEventListener('click', onCardClick);
+    on('#wordGrid', 'click', onCardClick);
+    on('#wrongGrid', 'click', onCardClick);
+    on('#flashDerivs', 'click', onCardClick);
 
     // 闪卡
     const flashcard = $('#flashcard');
-    flashcard.addEventListener('click', (e) => {
-      if (e.target.closest('[data-act]')) return;   // 点发音按钮不翻面
-      flashcard.classList.toggle('flipped');
-    });
-    flashcard.addEventListener('keydown', (e) => {
-      if (e.target.closest('[data-act]')) return;   // 焦点在发音按钮上时交给按钮自己处理
-      if (e.key === 'Enter' || e.key === ' ') {
-        e.preventDefault();
+    if (flashcard) {
+      flashcard.addEventListener('click', (e) => {
+        if (e.target.closest('[data-act]')) return;   // 点发音按钮不翻面
         flashcard.classList.toggle('flipped');
-      }
-    });
+      });
+      flashcard.addEventListener('keydown', (e) => {
+        if (e.target.closest('[data-act]')) return;   // 焦点在发音按钮上时交给按钮自己处理
+        if (e.key === 'Enter' || e.key === ' ') {
+          e.preventDefault();
+          flashcard.classList.toggle('flipped');
+        }
+      });
+    }
 
-    $('#flashPrev').addEventListener('click', () => flashStep(-1));
-    $('#flashNext').addEventListener('click', () => flashStep(1));
+    on('#flashPrev', 'click', () => flashStep(-1));
+    on('#flashNext', 'click', () => flashStep(1));
 
-    $('#flashSayUs').addEventListener('click', () => {
+    on('#flashSayUs', 'click', () => {
       const x = flashCurrent(); if (x) say(x.w, 'us');
     });
-    $('#flashSayUk').addEventListener('click', () => {
+    on('#flashSayUk', 'click', () => {
       const x = flashCurrent(); if (x) say(x.w, 'uk');
     });
 
-    $('#flashMaster').addEventListener('click', () => {
+    on('#flashMaster', 'click', () => {
       const x = flashCurrent(); if (!x) return;
       store.mastered.add(x.id);
       store.wrong.delete(x.id);
@@ -791,7 +800,7 @@
       flashStep(1);
     });
 
-    $('#flashKnow').addEventListener('click', () => {
+    on('#flashKnow', 'click', () => {
       const x = flashCurrent(); if (!x) return;
       store.wrong.add(x.id);
       store.mastered.delete(x.id);
@@ -799,37 +808,37 @@
       flashStep(1);
     });
 
-    $('#flashShuffle').addEventListener('click', () => {
+    on('#flashShuffle', 'click', () => {
       state.flashList = shuffle(WORDS.map((x) => x.id));
       state.flashIndex = 0;
       renderFlash();
     });
 
     // 测验
-    $('#quizOptions').addEventListener('click', (e) => {
+    on('#quizOptions', 'click', (e) => {
       const b = e.target.closest('.opt');
       if (b && !b.disabled) answerQuiz(Number(b.dataset.oid));
     });
 
-    $('#quizNext').addEventListener('click', () => {
+    on('#quizNext', 'click', () => {
       const q = state.quiz;
       if (!q) return;
       q.i++;
       renderQuiz();
     });
 
-    $('#quizRestart').addEventListener('click', () => {
+    on('#quizRestart', 'click', () => {
       state.quiz = null;
       startQuiz();
     });
 
-    $('#quizLen').addEventListener('change', () => {
+    on('#quizLen', 'change', () => {
       state.quiz = null;
       startQuiz();
     });
 
     // 错词本
-    $('#wrongQuiz').addEventListener('click', () => {
+    on('#wrongQuiz', 'click', () => {
       const pool = [...store.wrong].map(byId).filter(Boolean);
       if (!pool.length) return;
       state.quiz = null;
@@ -837,14 +846,14 @@
       startQuiz(pool);
     });
 
-    $('#wrongClear').addEventListener('click', () => {
+    on('#wrongClear', 'click', () => {
       store.wrong.clear();
       renderWrong();
       save();
     });
 
     // 短语搜索
-    $('#phraseSearch').addEventListener('input', renderPhrases);
+    on('#phraseSearch', 'input', renderPhrases);
 
     // 全局快捷键（闪卡视图）
     document.addEventListener('keydown', (e) => {
