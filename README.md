@@ -4,6 +4,17 @@
 
 **在线地址**：https://shangmaster.github.io/cet6-vocab/
 
+手机扫码直接打开：`qr.png`
+
+## 手机上怎么用
+
+1. 手机浏览器打开上面的地址
+2. 底部有 5 个标签（词汇 / 闪卡 / 测验 / 错词 / 短语），拇指直接够得到
+3. 想当 App 用：浏览器菜单 → **添加到主屏幕**
+   - iPhone Safari：分享按钮 → 添加到主屏幕
+   - Android Chrome：右上角 ⋮ → 添加到主屏幕
+4. 装好后图标独立、全屏无地址栏，**断网也能打开**（Service Worker 已缓存全部静态资源）
+
 ## 每个词都有什么
 
 | 内容 | 说明 |
@@ -34,23 +45,39 @@
 ## 部署
 
 ```bash
-# 单文件版：一个 HTML 拷给别人就能用
+# 单文件版：一个 HTML 拷给别人就能用（离线、无外部依赖）
 dist/index.html
 
 # 多文件版：直接扔到任意静态托管（GitHub Pages / Netlify / Vercel / Cloudflare Pages）
 site/
 ```
 
+> **注意**：`sw.js` 和 `manifest.webmanifest` 必须在站点**根目录**。
+> 放在 `assets/` 下时 Service Worker 的作用域会被限制在 `/assets/`，控不住整站，PWA 装不上。
+
 ## 本地开发
 
 ```bash
-node tools/extract-words.js      # 从 data-*.js 抽出词表
-python tools/fetch_phonetics.py  # 抓英美音标
-python tools/build_derivs.py     # 生成派生词数据
-node tools/build-single.js       # 打单文件版 dist/index.html
-node tools/build-site.js         # 打发布目录 site/
-node tools/verify.js  <url>      # 无头浏览器验收
-node tools/verify-views.js       # 分视图验收
+node tools/extract-words.js       # 从 data-*.js 抽出词表
+python tools/fetch_phonetics.py   # 抓英美音标
+python tools/build_derivs.py      # 生成派生词数据
+node tools/build-single.js        # 打单文件版 dist/index.html
+node tools/build-site.js          # 打发布目录 site/
+python tools/make_qr.py           # 生成站点二维码
+python tools/make_icons.py        # 生成 PWA 图标（需 Pillow）
+
+# 验收
+node tools/verify.js <url>        # 单页冒烟（dump-dom）
+node tools/verify-cdp.js          # 全交互 + 移动端（CDP，推荐）
+node tools/verify-pwa-cdp.js      # PWA：SW 激活 + 缓存条目
+node tools/verify-viewport2.js    # 7 档宽度横向溢出检测
+node tools/shot-mobile.js 390 - out.png 844   # 手机截图
 ```
 
 音标与发音数据来源：有道词典。词根词缀与例句为手工整理。
+
+## 已知限制
+
+- 发音是浏览器直连有道 CDN，**国内网络正常**；墙外或断网时自动回退到系统语音合成（音质差些，功能不断）
+- 学习进度存 localStorage，**换设备/换浏览器不同步**
+- 想要完全离线的真人发音，需把 892×2 个 mp3 下载打包（约 10 MB），目前未做
